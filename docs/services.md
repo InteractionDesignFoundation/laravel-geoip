@@ -27,6 +27,14 @@ If `geoip:update` failed in an earlier version of this package, the error output
 
 The free ip-api.com tier is **HTTP-only**: lookups are unencrypted and can be spoofed by anyone on the network path, so it is not suitable for production. Set `key` to use the HTTPS Pro endpoint; with a key, requests always use HTTPS and `secure` is ignored. With `'secure' => true` and no key a warning is logged at most once a day when the default cache store is shared and persistent (e.g. redis, file, database); with the array or null store, or without a cache, it is logged each time the service boots; set `'secure' => false` to acknowledge plain HTTP and silence it.
 
+## InternetData
+
+A free key fills in the country, continent, timezone and currency. The region, city, postal code and coordinates are `null` unless the key belongs to a paid plan. The key is sent in the `Authorization` header, so it is never part of the URL.
+
+```php
+'service' => 'internetdata',
+```
+
 ## Timeouts
 
 All HTTP-based services and `maxmind_api` use the top-level `connect_timeout` (2 s) and `timeout` (5 s) values from `config/geoip.php`. Put `connect_timeout` or `timeout` inside a service's section to override them for that service.

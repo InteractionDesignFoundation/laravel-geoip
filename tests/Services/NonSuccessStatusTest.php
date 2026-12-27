@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace InteractionDesignFoundation\GeoIP\Tests\Services;
 
 use InteractionDesignFoundation\GeoIP\Services\AbstractService;
+use InteractionDesignFoundation\GeoIP\Services\InternetData;
 use InteractionDesignFoundation\GeoIP\Services\IP2Location;
 use InteractionDesignFoundation\GeoIP\Services\IPApi;
 use InteractionDesignFoundation\GeoIP\Services\IPData;
@@ -28,6 +29,7 @@ final class NonSuccessStatusTest extends TestCase
             'IPFinder' => [static fn(): AbstractService => new IPFinder(['key' => 'secret-key']), 'ipfinder.io'],
             'IPGeoLocation' => [static fn(): AbstractService => new IPGeoLocation(['key' => 'secret-key']), 'ipgeolocation.io'],
             'IP2Location' => [static fn(): AbstractService => new IP2Location(['key' => 'secret-key']), 'ip2location.io'],
+            'InternetData' => [static fn(): AbstractService => new InternetData(['key' => 'secret-key']), 'internetdata.io'],
         ];
 
         foreach ($services as $name => [$factory, $provider]) {

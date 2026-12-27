@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace InteractionDesignFoundation\GeoIP\Tests\Services;
 
 use InteractionDesignFoundation\GeoIP\Services\AbstractService;
+use InteractionDesignFoundation\GeoIP\Services\InternetData;
 use InteractionDesignFoundation\GeoIP\Services\IPApi;
 use InteractionDesignFoundation\GeoIP\Services\IPData;
 use InteractionDesignFoundation\GeoIP\Services\IPFinder;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /** Builds the real request URL of each HTTP service and stops before cURL runs. */
+#[CoversClass(InternetData::class)]
 #[CoversClass(IPApi::class)]
 #[CoversClass(IPData::class)]
 #[CoversClass(IPFinder::class)]
@@ -34,6 +36,8 @@ final class IPv6UrlTest extends TestCase
         yield 'ip-api IPv6' => [IPApi::class, [], '2a00:1450:4001::1', 'http://ip-api.com/json/2a00:1450:4001::1?fields=49663&lang%5B0%5D=en'];
         yield 'ipgeolocation IPv4' => [IPGeoLocation::class, ['key' => 'K'], '8.8.8.8', 'https://api.ipgeolocation.io/ipgeo?apiKey=K&ip=8.8.8.8'];
         yield 'ipgeolocation IPv6' => [IPGeoLocation::class, ['key' => 'K'], '2a00:1450:4001::1', 'https://api.ipgeolocation.io/ipgeo?apiKey=K&ip=2a00:1450:4001::1'];
+        yield 'internetdata IPv4' => [InternetData::class, ['key' => 'K'], '8.8.8.8', 'https://api.internetdata.io/8.8.8.8'];
+        yield 'internetdata IPv6' => [InternetData::class, ['key' => 'K'], '2a00:1450:4001::1', 'https://api.internetdata.io/2a00:1450:4001::1'];
     }
 
     /**
