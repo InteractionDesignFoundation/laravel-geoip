@@ -10,6 +10,7 @@ return RectorConfig::configure()
         __DIR__.'/src',
         __DIR__.'/tests',
     ])
+    ->withMemoryLimit('2G') // under a max_memory_limit in php.ini, PHP 8.5 ignores the unlimited memory that Rector asks for
     ->withPhpSets() // reads the lowest supported PHP version from composer.json
     ->withPreparedSets(
         codeQuality: true,
