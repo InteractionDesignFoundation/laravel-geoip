@@ -57,7 +57,8 @@ class InternetData extends AbstractService
         /** @var mixed $location */
         $location = is_array($json) ? ($json['location'] ?? null) : null;
 
-        if (! is_array($location)) {
+        // Used as strings below and in GeoIP::find(): a TypeError would bypass its default location.
+        if (! is_array($location) || ! is_string($location['country'] ?? '') || ! is_string($location['region_code'] ?? '')) {
             throw new \RuntimeException('Unexpected internetdata.io response');
         }
 

@@ -29,10 +29,20 @@ The free ip-api.com tier is **HTTP-only**: lookups are unencrypted and can be sp
 
 ## InternetData
 
-A free key fills in the country, continent, timezone and currency. The region, city, postal code and coordinates are `null` unless the key belongs to a paid plan. The key is sent in the `Authorization` header, so it is never part of the URL.
+```dotenv
+GEOIP_SERVICE=internetdata
+INTERNETDATA_API_KEY=your-api-key
+```
+
+The key is optional: without one, the number of lookups is limited. A free key fills in the country, continent, timezone and currency. The region, city, postal code and coordinates are `null` unless the key belongs to a paid plan. The key is sent in the `Authorization` header, so it is never part of the URL.
+
+If you published `config/geoip.php` before this service was added, add it to the `services` section yourself. Laravel does not merge nested config arrays:
 
 ```php
-'service' => 'internetdata',
+'internetdata' => [
+    'class' => \InteractionDesignFoundation\GeoIP\Services\InternetData::class,
+    'key' => env('INTERNETDATA_API_KEY'),
+],
 ```
 
 ## Timeouts

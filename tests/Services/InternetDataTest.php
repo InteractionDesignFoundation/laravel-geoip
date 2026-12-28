@@ -107,7 +107,10 @@ final class InternetDataTest extends TestCase
     #[Test]
     #[TestWith(['{"ip":"8.8.8.8"}'])]
     #[TestWith(['{"ip":"8.8.8.8","location":""}'])]
-    public function it_throws_when_the_location_is_missing_or_not_an_array(string $responseBody): void
+    #[TestWith(['{"ip":"8.8.8.8","location":{"country":["US"]}}'])]
+    #[TestWith(['{"ip":"8.8.8.8","location":{"country":"US","region_code":[]}}'])]
+    #[TestWith(['{"ip":"8.8.8.8","location":{"country":"US","region_code":6}}'])]
+    public function it_throws_when_the_location_is_missing_or_malformed(string $responseBody): void
     {
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Unexpected internetdata.io response');
