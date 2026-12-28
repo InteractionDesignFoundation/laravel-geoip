@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace InteractionDesignFoundation\GeoIP\Services;
 
+use GeoIp2\Exception\AddressNotFoundException;
 use Illuminate\Support\Str;
 use InteractionDesignFoundation\GeoIP\Support\HttpClient;
 
@@ -34,6 +35,7 @@ class InternetData extends AbstractService
 
     /**
      * {@inheritDoc}
+     * @throws \GeoIp2\Exception\AddressNotFoundException
      * @throws \RuntimeException
      */
     #[\Override]
@@ -49,14 +51,23 @@ class InternetData extends AbstractService
 
         $this->ensureSuccessfulResponse($this->client, 'internetdata.io');
 
+        /** @var mixed $json */
         $json = json_decode($data[0], true);
 
-        if (! is_array($json)) {
+        /** @var mixed $location */
+        $location = is_array($json) ? ($json['location'] ?? null) : null;
+
+        if (! is_array($location)) {
             throw new \RuntimeException('Unexpected internetdata.io response');
         }
 
         /** @var array{country?: string, country_name?: string, city?: string, region_code?: string, region?: string, postal_code?: string, latitude?: float, longitude?: float, timezone?: string, continent?: string, currency_code?: string} $location */
-        $location = $json['location'] ?? [];
+        $location = array_filter($location, static fn(mixed $value): bool => $value !== '');
+
+        // An address without data is a 200 whose fields are empty strings.
+        if (! isset($location['country'])) {
+            throw $this->addressNotFound($ip);
+        }
 
         return $this->hydrate([
             'ip' => $ip,
@@ -73,5 +84,15 @@ class InternetData extends AbstractService
             'continent' => $location['continent'] ?? null,
             'currency' => $location['currency_code'] ?? null,
         ]);
+    }
+
+    /** `geoip2/geoip2` is only suggested: without it, its exception would be a fatal "class not found". */
+    private function addressNotFound(string $ip): \Exception
+    {
+        $message = "The address {$ip} is not in the internetdata.io data.";
+
+        return class_exists(AddressNotFoundException::class)
+            ? new AddressNotFoundException($message)
+            : new \RuntimeException($message);
     }
 }

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace InteractionDesignFoundation\GeoIP\Tests\Services;
 
+use GeoIp2\Exception\AddressNotFoundException;
 use InteractionDesignFoundation\GeoIP\Services\InternetData;
 use InteractionDesignFoundation\GeoIP\Support\HttpClient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InternetData::class)]
@@ -62,6 +64,19 @@ final class InternetDataTest extends TestCase
     }
 
     #[Test]
+    public function it_leaves_out_empty_fields(): void
+    {
+        $location = $this->createServiceWithMockedClient(
+            '{"ip":"8.8.8.8","location":{"country":"US","country_name":"United States","region_code":"","city":"","currency_code":""}}'
+        )->locate('8.8.8.8');
+
+        $this->assertSame('US', $location->iso_code);
+        $this->assertNull($location->state);
+        $this->assertNull($location->city);
+        $this->assertNull($location->currency);
+    }
+
+    #[Test]
     public function it_sends_the_key_in_a_header(): void
     {
         $this->assertSame(['Accept: application/json', 'Authorization: Bearer test-key'], $this->headers(['key' => 'test-key']));
@@ -75,7 +90,29 @@ final class InternetDataTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Request failed');
 
-        $this->createServiceWithMockedClient('', 'Connection timed out')->locate('8.8.8.8');
+        $this->createServiceWithMockedClient('', 'Something went wrong')->locate('8.8.8.8');
+    }
+
+    #[Test]
+    public function it_throws_when_the_address_has_no_data(): void
+    {
+        $this->expectException(AddressNotFoundException::class);
+        $this->expectExceptionMessage('2a13:ffff::1');
+
+        $this->createServiceWithMockedClient(
+            '{"ip":"2a13:ffff::1","location":{"continent":"","country":"","country_name":"","timezone":"","currency_code":""}}'
+        )->locate('2a13:ffff::1');
+    }
+
+    #[Test]
+    #[TestWith(['{"ip":"8.8.8.8"}'])]
+    #[TestWith(['{"ip":"8.8.8.8","location":""}'])]
+    public function it_throws_when_the_location_is_missing_or_not_an_array(string $responseBody): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Unexpected internetdata.io response');
+
+        $this->createServiceWithMockedClient($responseBody)->locate('8.8.8.8');
     }
 
     #[Test]
