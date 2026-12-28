@@ -53,7 +53,7 @@ return [
     | Here you may specify the default storage driver that should be used
     | by the framework using the services listed below.
     |
-    | Supported: "maxmind_database", "maxmind_api", "ipapi", "ipgeolocation", "ipdata", "ipfinder", "ip2location"
+    | Supported: "maxmind_database", "maxmind_api", "ipapi", "ipgeolocation", "ipdata", "ipfinder", "ip2location", "internetdata"
     |
     */
 
@@ -126,6 +126,12 @@ return [
         'ip2location' => [
             'class' => \InteractionDesignFoundation\GeoIP\Services\IP2Location::class,
             'key' => env('IP2LOCATION_API_KEY'),
+        ],
+
+        'internetdata' => [
+            'class' => \InteractionDesignFoundation\GeoIP\Services\InternetData::class,
+            // The region, city, postal code and coordinates need the key of a paid plan.
+            'key' => env('INTERNETDATA_API_KEY'),
         ],
 
     ],

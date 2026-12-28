@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace InteractionDesignFoundation\GeoIP\Tests\Services;
 
 use InteractionDesignFoundation\GeoIP\Services\AbstractService;
+use InteractionDesignFoundation\GeoIP\Services\InternetData;
 use InteractionDesignFoundation\GeoIP\Services\IP2Location;
 use InteractionDesignFoundation\GeoIP\Services\IPApi;
 use InteractionDesignFoundation\GeoIP\Services\IPData;
@@ -28,6 +29,7 @@ final class InvalidIpTest extends TestCase
             'IPFinder' => static fn(): AbstractService => new IPFinder(['key' => 'k']),
             'IPGeoLocation' => static fn(): AbstractService => new IPGeoLocation([]),
             'IP2Location' => static fn(): AbstractService => new IP2Location(['key' => 'k']),
+            'InternetData' => static fn(): AbstractService => new InternetData([]),
         ];
         $invalidIps = [
             'absolute url' => 'http://evil.example/',

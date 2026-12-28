@@ -60,6 +60,7 @@ Set the service via the `GEOIP_SERVICE` env variable or in `config/geoip.php`:
 | [IPData](https://ipdata.co/) | `ipdata` | API key |
 | [IPFinder](https://ipfinder.io/) | `ipfinder` | API key |
 | [IP2Location](https://www.ip2location.io/) | `ip2location` | API key |
+| [InternetData](https://internetdata.io/) | `internetdata` | API key (optional for limited lookups) |
 
 For detailed service configuration, see [services documentation](./docs/services.md).
 
